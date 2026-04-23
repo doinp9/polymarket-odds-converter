@@ -1,0 +1,28 @@
+/* Polymarket Odds Converter — injected badge */
+
+.pm-odds-badge {
+  display: block !important;
+  width: -moz-fit-content !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin: 2px auto 0 !important;
+  align-self: center !important;        /* center inside flex column parents */
+  padding: 0 5px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  font-weight: 700 !important;
+  font-size: 0.75em !important;
+  line-height: 1.45 !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  visibility: visible !important;
+  color: #ffffff !important;
+  background: #2F5CFD !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.30) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+  font-family: inherit !important;
+  letter-spacing: 0 !important;
+  text-align: center !important;
+  flex: 0 0 auto !important;            /* don't stretch in flex row parents */
+  transition: background-color 0.15s ease, opacity 0.15s ease !important;
+}

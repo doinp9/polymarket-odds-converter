@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Polymarket Odds Converter</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 320px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      padding: 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1f242c;
+    }
+    .header img { width: 36px; height: 36px; border-radius: 8px; }
+    .header h1 { font-size: 14px; font-weight: 600; line-height: 1.2; }
+    .header .subtitle {
+      font-size: 11px;
+      color: #7d8590;
+      margin-top: 2px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #7d8590;
+      margin-bottom: 6px;
+    }
+
+    /* Mode segmented control: 4 buttons */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 3px;
+      padding: 3px;
+      background: #161b22;
+      border: 1px solid #1f242c;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .seg button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #c9d1d9;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      font-family: inherit;
+      letter-spacing: 0;
+    }
+    .seg button:hover { background: #1f242c; }
+    .seg button.active {
+      background: #2F5CFD;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(47, 92, 253, 0.4);
+    }
+    .seg button.active:hover { background: #2F5CFD; }
+    .seg button[data-mode="off"].active {
+      background: #30363d;
+      color: #e6edf3;
+      box-shadow: none;
+    }
+
+    /* Precision row — only shown when decimal mode is selected */
+    .precision-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: -4px;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      background: #161b22;
+      border: 1px solid #1f242c;
+      border-radius: 8px;
+    }
+    .precision-row.hidden { display: none; }
+    .precision-label {
+      font-size: 11px;
+      color: #7d8590;
+      font-weight: 500;
+      flex: 0 0 auto;
+    }
+    .precision-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      padding: 2px;
+      background: #0d1117;
+      border-radius: 6px;
+      flex: 1;
+    }
+    .precision-seg button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #c9d1d9;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 0;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s;
+      font-family: inherit;
+    }
+    .precision-seg button:hover { background: #1f242c; }
+    .precision-seg button.active {
+      background: #2F5CFD;
+      color: #ffffff;
+    }
+
+    .preview {
+      background: #161b22;
+      border: 1px solid #1f242c;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 12px;
+    }
+    .preview-row + .preview-row { border-top: 1px solid #1f242c; }
+    .preview-row .lhs { color: #c9d1d9; font-weight: 500; }
+    .preview-row .rhs {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: #2F5CFD;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 11px;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+      transition: background 0.15s ease;
+    }
+    .preview-row .rhs.off-style {
+      background: #30363d;
+      color: #7d8590;
+      font-weight: 500;
+    }
+
+    .footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #1f242c;
+      font-size: 10px;
+      color: #6e7681;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .footer code {
+      background: #161b22;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 10px;
+      color: #b3c5ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon48.png" alt="">
+    <div>
+      <h1>Polymarket Odds</h1>
+      <div class="subtitle">Cents → Decimal / American / Fractional</div>
+    </div>
+  </div>
+
+  <div class="section-label">Display Mode</div>
+  <div class="seg" id="modeSeg">
+    <button data-mode="off">Off</button>
+    <button data-mode="decimal">Decimal</button>
+    <button data-mode="american">American</button>
+    <button data-mode="fractional">Fractional</button>
+  </div>
+
+  <div class="precision-row" id="precisionRow">
+    <span class="precision-label">Decimals</span>
+    <div class="precision-seg" id="precisionSeg">
+      <button data-decimals="2">2</button>
+      <button data-decimals="3">3</button>
+    </div>
+  </div>
+
+  <div class="section-label">Preview</div>
+  <div class="preview" id="preview">
+    <div class="preview-row">
+      <span class="lhs">RED 64¢</span>
+      <span class="rhs" data-cents="64"></span>
+    </div>
+    <div class="preview-row">
+      <span class="lhs">VKS 37¢</span>
+      <span class="rhs" data-cents="37"></span>
+    </div>
+    <div class="preview-row">
+      <span class="lhs">YES 79¢</span>
+      <span class="rhs" data-cents="79"></span>
+    </div>
+    <div class="preview-row">
+      <span class="lhs">NO 7¢</span>
+      <span class="rhs" data-cents="7"></span>
+    </div>
+  </div>
+
+  <div class="footer">
+    Decimal <code>100/c</code> · American <code>±100·p/(1−p)</code> · Fractional UK ladder
+  </div>
+
+  <script src="odds.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
